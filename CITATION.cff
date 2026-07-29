@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+title: >-
+  Data and code for "What exam scores can and cannot prove about unauthorized
+  AI assistance: Evidence from a highly public classroom episode"
+message: >-
+  If you use this code or dataset, please cite both the archived release
+  (below) and the associated article.
+type: software
+authors:
+  - given-names: Chad M.
+    family-names: Topaz
+    email: chad.topaz@gmail.com
+    affiliation: Williams College; QSIDE Institute; University of Colorado Boulder
+    # orcid: 'https://orcid.org/0000-0000-0000-0000'   # TODO: add ORCID
+  - given-names: Utsav
+    family-names: Bahl
+    affiliation: University of Cambridge
+    # orcid: 'https://orcid.org/0000-0000-0000-0000'   # TODO: add ORCID
+repository-code: 'https://github.com/chadtopaz/exam-scores-ai-assistance'
+abstract: >-
+  Analysis code and the released raw dataset for a study of what paired
+  midterm and final exam scores can and cannot establish about unauthorized
+  generative AI use, based on the publicly released student-level data from a
+  spring 2026 economics course at Brown University. The pipeline implements a
+  censored bivariate mixture model, model comparison, margin-preserving
+  permutation tests, assistance-free simulation benchmarks, and a validation
+  study on simulated classes with known generating mechanisms.
+keywords:
+  - academic integrity
+  - generative artificial intelligence
+  - educational measurement
+  - mixture model
+  - permutation test
+  - reproducible research
+license: MIT
+version: v1.0.0
+date-released: '2026-07-29'

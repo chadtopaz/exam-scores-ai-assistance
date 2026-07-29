@@ -1,0 +1,28 @@
+{
+  "title": "Data and code for \"What exam scores can and cannot prove about unauthorized AI assistance: Evidence from a highly public classroom episode\"",
+  "description": "<p>Analysis code and raw data for a study of what paired midterm and final exam scores can and cannot establish about unauthorized generative AI use, based on the publicly released student-level data from a spring 2026 economics course at Brown University.</p><p>Contents: <code>data/</code> the released, anonymized midterm and final scores of the 59 course finishers; <code>code/</code> the documented R analysis pipeline and figure script. Every result, table, and figure in the associated article is derived from these by running the pipeline; nothing derived is tracked here.</p><p>The pipeline writes no per-student classifications, posteriors, or expected counts for the real data. The analysis cannot identify individual misconduct, produce calibrated per-student probabilities, or by itself justify sanctions against any student.</p>",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "mit",
+  "creators": [
+    {
+      "name": "Topaz, Chad M.",
+      "affiliation": "Williams College; QSIDE Institute; University of Colorado Boulder"
+    },
+    {
+      "name": "Bahl, Utsav",
+      "affiliation": "University of Cambridge"
+    }
+  ],
+  "keywords": [
+    "academic integrity",
+    "generative artificial intelligence",
+    "educational measurement",
+    "mixture model",
+    "permutation test",
+    "censored likelihood",
+    "reproducible research",
+    "exam scores"
+  ],
+  "language": "eng"
+}

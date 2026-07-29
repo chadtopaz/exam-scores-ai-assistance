@@ -1,0 +1,15 @@
+# This repository tracks only source: the analysis code and the raw data.
+# Everything else is derived, and the pipeline regenerates it.
+
+results/
+figures/
+
+# macOS
+.DS_Store
+
+# RStudio
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+*.Rproj
