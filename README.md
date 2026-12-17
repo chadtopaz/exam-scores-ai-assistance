@@ -1,27 +1,33 @@
-# What exam scores can and cannot prove about unauthorized AI assistance
+# The limits of paired exam scores as evidence of AI use in an economics course
 
-Analysis code and raw data for Topaz & Bahl (2026), a study of the Brown
-ECON 1170 exam-score episode based on the publicly released student-level
-scores.
+Chad M. Topaz and Utsav Bahl
 
-This repository tracks only source: the code and the data it reads. Every
-result, table, and figure in the paper is derived from these two things by
-running the pipeline below.
+This repository contains the 59 published pairs of midterm and final scores from a Brown University economics course and the R scripts for the paper. The scores alone cannot establish how a student produced the work.
 
-> **What this analysis can and cannot do.** It can show that, under stated
-> assumptions, the pairing of two exams in one course carried no detectable
-> information about the students it was meant to measure. It **cannot**
-> identify individual misconduct, produce calibrated per-student
-> probabilities, estimate how many students used unauthorized assistance, or
-> by itself justify sanctions against any student. See "Ethics note" below.
+## What changed since v1.0.0
 
-## Contents
+The two original scripts and the score file are unchanged. Five additional scripts produce the analyses and figures listed below, including the simulations behind Table 4. Generated files stay in the working copy.
 
-```
-code/serrano_data_pipeline.R   the analysis pipeline of record
-code/serrano_figures.R         regenerates the four manuscript figures
-data/ihe_finishers_scores.csv  the released, anonymized score pairs (n = 59)
-```
+## Reproducing the paper
+
+Start in a clean working copy. Keep the repository root as the working directory for every step. Use a fresh R session for each script. Existing outputs with the same names will be replaced.
+
+1. Install the R packages `purrr`, `furrr`, and `future`. The saved session information for the original analysis records R 4.5.3.
+2. Run `code/serrano_data_pipeline.R`. Keep the entire `results/` directory, including the simulated replicates. The original run took about 68 minutes on 23 workers. Session information and the output manifest appear in `results/session_info.txt` and `results/results_manifest.csv`.
+3. Run `code/serrano_figures.R` to write the original figures to `figures/`. The supplement uses these PDFs for Figures S4.1, S4.3, and S4.4.
+4. Run the five scripts below in order. They are in `code/iree/` and write to `submission/iree/tools/author-output/`. They use packages supplied with R.
+
+| Script | Outputs used in the revision |
+|---|---|
+| `iree_author_checks.R` | `iree_pairing_checks.csv` for Table 2, `iree_validation_threshold_counts.csv` for Table S4.4, and `verification_vs_press.csv` for Table S1.2 |
+| `iree_author_benchmark_sds.R` | `iree_mean_matched_recorded_sds.csv` for the score standard deviations in Table 3. Its mean correlations and counts come from `results/null_matched.csv`. |
+| `iree_author_feedback_checks.R` | `iree_feedback_recorded_uncertainty.csv`, `iree_feedback_calibration_audit.csv`, and `iree_feedback_fit_audit.csv` |
+| `iree_author_feedback_sims.R` | `iree_feedback_comparators.csv` for Tables 4 and S4.5, plus `iree_feedback_pairing_sensitivity.csv` and `iree_feedback_mixed_selection.csv` for sensitivity checks |
+| `iree_author_redraw_figures.R` | `observed-pairs.pdf` for Figure 1 and `fig2_gap_distribution.pdf` for Figure S4.2 |
+
+Two filenames occur in more than one directory. For Table S1.2, use `author-output/verification_vs_press.csv`, which uses 10% of each midterm score. The original file in `results/` uses ten points. For Figure S4.2, use `author-output/fig2_gap_distribution.pdf`. Keep both original files in place.
+
+To check Table 4, use the five rows of `iree_feedback_comparators.csv`. In the design with extra final noise, 17 of 2,000 classes met the full-sample Pearson cutoff of 0.061. For the count of 353, the authors restricted both observed and simulated midterms to scores of at least 80 and used the resulting cutoff of 0.224. The script uses the unrounded correlations for both comparisons. Neither count estimates the frequency of misconduct.
 
 ## The data
 
@@ -37,81 +43,23 @@ students who completed the course, with three columns:
 The file was not created by the authors. It was extracted on 16 July 2026 from
 the publicly released interactive chart accompanying Inside Higher Ed's 8 July
 2026 report, which presents it as the data submitted to Brown's Standing
-Committee on the Academic Code in May 2026. No other student-level information
-exists in the public record; the 27 students who left before the final appear
-in no dataset.
-
-## Reproduce
-
-From the project root:
-
-```sh
-Rscript -e 'install.packages(c("purrr","furrr","future"))'   # once
-Rscript code/serrano_data_pipeline.R   # analysis -> results/
-Rscript code/serrano_figures.R         # figures  -> figures/
-```
-
-Both scripts resolve `data/`, `results/`, and `figures/` relative to the
-working directory, which must be the project root. `results/` and `figures/`
-are created by the run and are deliberately untracked.
-
-Fixed seeds throughout; results are independent of the number of workers,
-because all randomness is either pre-drawn or uses per-element seed streams.
-The run of record took 68.4 minutes on the authors' 23-worker machine; expect
-roughly 60–90 minutes on comparable hardware and longer with fewer cores. The
-run writes `results/session_info.txt` recording the exact R and package
-versions, and `results/results_manifest.csv` marking every output as current
-or legacy.
-
-`serrano_figures.R` writes each figure twice: a PNG, and a vector PDF sized to
-170 mm with fonts embedded.
+Committee on the Academic Code in May 2026. The file contains no score pairs for the 27 students who missed the final.
 
 ## Terminology
 
-The paper describes the two mixture components as **coupled** (both exams
-measure the same student, sharing that student's latent ability) and
-**decoupled** (the midterm carries no modeled information about the same
-student's final). For schema stability across versions, file names, column
-headers, and code comments retain historical labels:
+The scripts retain older component labels so that existing output columns remain comparable.
 
-| In the code and outputs | In the paper |
+| Code label | Meaning in the mixture model |
 |---|---|
-| `assisted` | decoupled |
-| `unassisted` | coupled |
+| `assisted` | Independent component with separate score distributions for the two exams |
+| `unassisted` | Component in which the two exams draw on a shared proficiency |
 
-These are **statistical component labels, never conduct classifications**.
-Nothing produced by this code classifies any real student, estimates a count
-or share of students, or attributes conduct to anyone.
+The fitted weight `q` describes the independent component. It cannot identify individual conduct or the share of students who used AI. Several historical filenames use `p` for this weight, including `bootstrap_p.csv`, `profile_p.csv`, and `profile_p_ci.csv`.
 
-The mixture weight `q` — and every `q_*` summary built from it — is a
-**descriptive index** of the fitted mixture, not a prevalence, a probability
-of misconduct, or a share of students. The paper's validation study shows it
-is not calibrated as any of those. A few output file names
-(`bootstrap_p.csv`, `profile_p.csv`, `profile_p_ci.csv`) retain a historical
-`p` for that weight; every column header uses `q` and reserves `p` for
-p-values.
+## Privacy
 
-## Ethics note
+The publisher assigned labels to the score pairs. Someone who knows a student's scores may still recognize a pair. The analysis reports aggregate results. Do not use the pairs to identify or classify students.
 
-The dataset is public and anonymized. The pipeline writes no derived
-per-student output for the real data: no posteriors, no classifications, no
-expected counts, and no row-level influence values. Only aggregate summaries
-of the leave-one-out analysis are saved. The public raw score pairs
-themselves, and rows of simulated classes, are the only row-level data the
-code ever writes.
+## Citation and license
 
-Because the raw score pairs are public, outside linkage by someone with
-independent knowledge of particular scores cannot be prevented. That is one
-more reason the paper states precisely what the results cannot do.
-
-**Do not modify the pipeline to emit per-student classifications.**
-
-## Citing
-
-Machine-readable metadata is in `CITATION.cff`. Please cite the archived
-Zenodo release alongside the article.
-
-## License
-
-Code: MIT. The data file was not created by the authors and is redistributed
-for verification; see [`LICENSE`](LICENSE).
+Please cite the archived release and the article. The citation metadata is in `CITATION.cff`. The MIT license applies to the code in `code/`. The authors did not create the score file. See [LICENSE](LICENSE) for the terms covering the data.

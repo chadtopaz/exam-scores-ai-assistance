@@ -1,8 +1,7 @@
-# This repository tracks only source: the analysis code and the raw data.
-# Everything else is derived, and the pipeline regenerates it.
-
+# Generated outputs
 results/
 figures/
+submission/iree/tools/author-output/
 
 # macOS
 .DS_Store
